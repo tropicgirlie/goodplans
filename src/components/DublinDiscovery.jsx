@@ -180,8 +180,8 @@ export default function DublinDiscovery({ onAdd }) {
   const visible = filterDiscoveryEvents(events,filters).filter(event=>fitsPlanningContext(event,planningContext));
   return (
     <section className="dublin-discovery">
-      <h1>{ui("This week in Dublin.")}</h1>
-      <p>{ui("Good reasons to meet up over the next two weeks. Pick an event, make it a plan, and bring your people.")}</p>
+      <h1>{ui("Things to do in Dublin this week.")}</h1>
+      <p>{ui("Browse upcoming events in Dublin. Look for a class, a festival or a day outdoors, then make a plan and invite a friend.")}</p>
       <fieldset className="dublin-context-picker">
         <legend>{ui("Who are you planning with?")}</legend>
         {[

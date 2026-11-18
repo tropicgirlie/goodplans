@@ -13,7 +13,6 @@ import {
   CalendarDays,
   Music2,
   Paintbrush,
-  Send,
   Settings2,
   Sparkles,
   UsersRound,
@@ -25,7 +24,7 @@ import AffinityMatchMatrix from "./AffinityMatchMatrix";
 import { FRIENDS_DATA } from "../data/mockData";
 import { importEventLink, readImportedIdea } from "../lib/goodPlansApi";
 import { localDate, wallDateTime } from "../lib/plans";
-import { draftDefaults } from "../lib/planningModel";
+import { draftDefaults, pageUrl } from "../lib/planningModel";
 const ideas = [
   {
     mark: "make",
@@ -149,16 +148,6 @@ function Sticker({ icon: Icon, className = "" }) {
     </span>
   );
 }
-function Doodle({ type }) {
-  return (
-    <span className={`doodle doodle-${type}`} aria-hidden="true">
-      <i />
-      <i />
-      <i />
-    </span>
-  );
-}
-
 export default function OriginalHome({
   syncError,
   syncRecovery,
@@ -184,9 +173,6 @@ export default function OriginalHome({
   const [friend, setFriend] = useState(settings.profile.country === "BR" ? "Ana" : settings.profile.country === "ES" ? "Lucía" : "Maya");
   const [activityId, setActivityId] = useState("gallery");
   const [moment, setMoment] = useState("A free Sunday afternoon");
-  const [madePlan, setMadePlan] = useState(false);
-  const [selectedVenue, setSelectedVenue] = useState(null);
-  const [pickedDate, setPickedDate] = useState("");
   const [selectedFriends, setSelectedFriends] = useState(["f1", "f2"]);
   const [importMessage, setImportMessage] = useState("");
   const city = settings.profile.city;
@@ -206,16 +192,15 @@ export default function OriginalHome({
     e.preventDefault();
     openPlan();
   };
-  const openPlan = () =>
+  const openPlan = (venue) =>
     onCreate({
       title: activityCopy(selectedActivity) || ui("A good day together"),
-      date: pickedDate,
       guests: friend
         .split(",")
         .map((n) => n.trim())
         .filter(Boolean),
-      location: selectedVenue
-        ? [selectedVenue.name, selectedVenue.address].filter(Boolean).join(", ")
+      location: venue
+        ? [venue.name, venue.address].filter(Boolean).join(", ")
         : "",
       city,
       notes: ui(moment),
@@ -374,7 +359,7 @@ export default function OriginalHome({
           <h1>{ui("Make time.")}<br />
             <em>{ui("Make it good.")}</em>
           </h1>
-          <p className="hero-lede">{ui("Your friends are not another task on the list. Us & About helps you turn “we should catch up” into a break that works for the people you love.")}</p>
+          <p className="hero-lede">{ui("New to Dublin or missing the friends you used to see more often? Find something to do, invite someone along and make time for the people you want to keep close.")}</p>
           <div className="hero-actions">
             <button className="primary" onClick={scrollToPlanner}>{ui("Plan something ")}<ArrowUpRight />
             </button>
@@ -419,20 +404,23 @@ export default function OriginalHome({
         </div>
         <div className="about-copy">
           <h2>{ui("Friendship needs a place in the diary.")}</h2>
-          <p>{ui("Life gets full. Work, motherhood and other care, travel, family and the never-ending group chat can make seeing each other feel strangely hard. Us & About gives the people you care about a little more thought, so a real break can actually happen.")}</p>
+          <p>{ui("Us & About is a friendship planner built with women in mind. Use it to find a reason to get together, whether you’re settling into a new city, meeting people through shared interests or catching up after months apart.")}</p>
+          <a className="text-action about-discovery-link" href={pageUrl("Dublin this week")}>
+            {ui("Explore things to do in Dublin")} <ArrowUpRight aria-hidden="true" />
+          </a>
         </div>
         <div className="about-promises">
           <div>
-            <b>{ui("Context, not guesswork")}</b>
-            <p>{ui("Keep the small details that make a plan feel right: energy, tastes, travel and what to avoid.")}</p>
+            <h3>{ui("Make friends in Dublin")}</h3>
+            <p>{ui("Pick a dance class, a workshop or a weekend walk you’d go to anyway. Go on your own or invite someone you’ve met. A shared interest gives you something to talk about.")}</p>
           </div>
           <div>
-            <b>{ui("A plan for the actual people")}</b>
-            <p>{ui("Build around a one-to-one, familiar friends, or a new mixed group with different comfort levels.")}</p>
+            <h3>{ui("Stay in touch after a move")}</h3>
+            <p>{ui("Put a call, a coffee on your next visit or a weekend together in the diary. A date gives both of you something to look forward to.")}</p>
           </div>
           <div>
-            <b>{ui("Less arranging, more showing up")}</b>
-            <p>{ui("Find a place, agree a time, then send an invite people want to open.")}</p>
+            <h3>{ui("Get together more often")}</h3>
+            <p>{ui("Start with one person and a time that works for both of you. Save a private draft or share an invitation when you’re ready.")}</p>
           </div>
         </div>
       </section>
@@ -514,30 +502,6 @@ export default function OriginalHome({
           </label>
           <button className="primary create" type="submit">
             <Sparkles />{ui(" Review my draft")}</button>
-          {madePlan && (
-            <div className="plan-result">
-              <span>{ui("For ")}{friend}{ui(" in ")}{city}
-              </span>
-              <b>{activityCopy(selectedActivity) || ui("Sunday soft launch")}</b>
-              <p>
-                {ui(selectedVenue
-                  ? `${selectedVenue.name} is the first stop. ${selectedVenue.fit}.`
-                  : `Start with ${selectedActivity?.query || "something that fits"} near you, then choose a venue.`)}
-              </p>
-              <div className="date-poll">
-                <label>{ui("When would you like to go?")}<input
-                    type="date"
-                    min={localDate(new Date(),settings.profile.timezone)}
-                    value={pickedDate}
-                    onChange={(e) => setPickedDate(e.target.value)}
-                  />
-                </label>
-                <small>{ui("Leave blank if you’re still deciding.")}</small>
-              </div>
-              <button type="button" onClick={openPlan}>{ui("Add details & save this plan ")}<Send />
-              </button>
-            </div>
-          )}
         </form>
       </section>
       <GoogleMapsExplorer
@@ -545,13 +509,7 @@ export default function OriginalHome({
         country={settings.profile.country}
         activity={selectedActivity?.query}
         activityLabel={activityCopy(selectedActivity, "query")}
-        onSelectVenue={(venue) => {
-          setSelectedVenue(venue);
-          setMadePlan(true);
-          document
-            .querySelector("#planner")
-            ?.scrollIntoView({ behavior: "smooth", block: "center" });
-        }}
+        onSelectVenue={openPlan}
       />
       <div className="original-plan-tools">
         <button
@@ -584,7 +542,15 @@ export default function OriginalHome({
         <div className="idea-grid">
           {ideas.map(({ mark, title, note, color }) => (
             <article className={`idea-card ${color}`} key={title}>
-              <Doodle type={mark} />
+              <img
+                className="idea-illustration"
+                src={`/images/idea-${mark}.webp`}
+                alt=""
+                width={480}
+                height={480}
+                loading="lazy"
+                decoding="async"
+              />
               <h3>{ui(title)}</h3>
               <p>{ui(note)}</p>
               <button
@@ -621,7 +587,7 @@ export default function OriginalHome({
           </div>
           <h2>{ui("Send an invite")}<br />{ui("worth opening.")}</h2>
           <p>{ui("Every finished plan becomes a warm, simple page your friends can keep, read, and RSVP to.")}</p>
-          <button onClick={openPlan}>{ui("See an event page ")}<ArrowUpRight />
+          <button onClick={() => openPlan()}>{ui("See an event page ")}<ArrowUpRight />
           </button>
         </div>
         <div className="event-aside">

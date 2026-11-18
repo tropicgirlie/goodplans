@@ -1,12 +1,13 @@
 import spanish from './es.js';
 import portuguese from './pt-BR.js';
 import { LAUNCH_LOCALES } from '../../shared/launch.js';
+import { HOME_METADATA, updateSiteMetadata } from '../lib/siteMetadata.js';
 const supportedLocales = LAUNCH_LOCALES;
 const dictionaries = Object.fromEntries(Object.entries({ es: spanish, 'pt-BR': portuguese }).map(([language, entries]) => [language,
   Object.assign(Object.create(null), Object.fromEntries(Object.entries(entries).map(([key, value]) => [key.trim().replace(/\s+/g, ' '), value])))
 ]));
 const metadata = {
-  en: { date: 'en-IE', title: 'Us & About — Make time for your people', description: 'Plan catch-ups, outings and events with your people. Private plans stay on your device.' },
+  en: { date: 'en-IE', ...HOME_METADATA },
   es: { date: 'es-ES', title: 'Us & About — Haz un hueco para tu gente', description: 'Organiza encuentros, escapadas y eventos con tu gente. Tus planes privados se guardan en tu dispositivo.' },
   'pt-BR': { date: 'pt-BR', title: 'Us & About — Reserve tempo para quem você gosta', description: 'Planeje encontros, passeios e eventos com sua turma. Seus planos privados ficam salvos no seu dispositivo.' },
 };
@@ -47,13 +48,12 @@ export function setLocale(next) {
   updateDocumentLanguage();
   listeners.forEach(listener => listener());
 }
-export function updateDocumentLanguage() {
+export function updateDocumentLanguage({ signingIn = false } = {}) {
   if (typeof document === 'undefined') return;
   document.documentElement.lang = locale;
   try { localStorage.setItem(STORAGE_KEY, locale); } catch { /* Local language choice is optional. */ }
-  const description = document.querySelector('meta[name=description]');
-  if (description) description.content = metadata[locale].description;
-  document.title = metadata[locale].title;
+  const { title, description } = metadata[locale];
+  updateSiteMetadata(typeof window === 'undefined' ? '/' : window.location.href, { home: { title, description }, signingIn });
 }
 const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const patterns = Object.fromEntries(Object.entries(dictionaries).map(([language, dictionary]) => [language,

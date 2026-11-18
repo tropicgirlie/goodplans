@@ -99,78 +99,92 @@ export default function GoogleMapsExplorer({
   }, [city, country, activity]);
 
   return (
-    <section className="maps-section" id="map">
+    <section className="maps-section" id="map" aria-labelledby="maps-title">
       <div className="maps-intro">
-        <h2>{ui("Let the city")}<br />{ui("join the plan.")}</h2>
-        <p>{ui("Start with your activity palette, then keep a small shortlist that makes sense for the day you actually have.")}</p>
-        <span className="maps-note">
-          <MapPin /> {city}{ui(" ideas ")}{ui(activity ? `for ${activityLabel}` : "")} ·{" "}
-          {ui(source === "google_places"
-            ? "live venue search"
-            : "starter shortlist")}
-        </span>
+        <h2 id="maps-title">{ui("Let the city")} {ui("join the plan.")}</h2>
+        <div>
+          <p>{ui("Choose a place for your outing and add it to your plan.")}</p>
+          <span className="maps-note">
+            <MapPin aria-hidden="true" /> {city}{ui(" ideas ")}{ui(activity ? `for ${activityLabel}` : "")} ·{" "}
+            {ui(source === "google_places" ? "live venue search" : "starter shortlist")}
+          </span>
+        </div>
       </div>
-      {loading && <p role="status">{ui("Finding a starter shortlist…")}</p>}
-      {error && <p role="alert">{ui(error)}</p>}
-      {!loading && !shortlist.length && <p>{ui("No starter venues match this activity in ")}{city}{ui(" yet. You can choose your own venue in a draft.")}</p>}
-      {selectedVenue && <div className="maps-board">
-        <div className="venue-list">
-          {shortlist.map((venue, index) => (
-            <button
-              key={venue.id}
-              className={`venue-row ${selectedVenue.id === venue.id ? "active" : ""}`}
-              onClick={() => { setSelectedVenue(venue); setLoadedMap(null); }}
-            >
-              <span className={`venue-number ${venue.color}`}>
-                0{ui(index + 1)}
-              </span>
-              <span className="venue-copy">
-                <b>{venue.name}</b>
-                <small>{ui(venue.kind)}</small>
-              </span>
-              <span className="venue-arrow">
-                <ArrowUpRight />
-              </span>
-            </button>
-          ))}
-        </div>
-        <div className="map-stage">
-          {loadedMap === selectedVenue.id ? <iframe
-            title={ui(`Google Map for ${selectedVenue.name}`)}
-            src={`https://maps.google.com/maps?q=${encodeURIComponent([selectedVenue.name, selectedVenue.address].filter(Boolean).join(", "))}&z=14&output=embed`}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-          /> : <div className="map-placeholder"><MapPin aria-hidden="true" /><p>{ui("See ")}{selectedVenue.name}{ui(" on the map.")}</p><p className="gp-field-note">{ui("Loading this map connects to Google, which receives your IP address and browser information.")}</p><button className="primary" onClick={() => setLoadedMap(selectedVenue.id)}>{ui("Load Google map")}</button></div>}
-          <div className="map-place-card">
-            <div className={`place-pin ${selectedVenue.color}`}>
-              <MapPin />
-            </div>
-            <div>
-              <span>{ui(selectedVenue.kind)}</span>
-              <h3>{selectedVenue.name}</h3>
-              <p>{selectedVenue.address}</p>
-              <b>
-                <Star /> {ui(selectedVenue.fit)}
-              </b>
-            </div>
-            <button onClick={() => onSelectVenue?.(selectedVenue)}>
-              <CalendarDays />{ui(" Add to the plan")}</button>
+      <div className="maps-board" aria-busy={loading}>
+        {loading && <p className="maps-status" role="status">{ui("Finding a starter shortlist…")}</p>}
+        {error && <p className="maps-status" role="alert">{ui(error)}</p>}
+        {!loading && !shortlist.length && <p className="maps-status">{ui("No starter venues match this activity in ")}{city}{ui(" yet. You can choose your own venue in a draft.")}</p>}
+        {selectedVenue && <>
+          <div className="venue-list" role="group" aria-label={ui("Choose a venue")}>
+            {shortlist.map((venue, index) => (
+              <button
+                key={venue.id}
+                type="button"
+                className={`venue-row ${selectedVenue.id === venue.id ? "active" : ""}`}
+                aria-pressed={selectedVenue.id === venue.id}
+                onClick={() => { setSelectedVenue(venue); setLoadedMap(null); }}
+              >
+                <span className={`venue-number ${venue.color}`}>
+                  0{ui(index + 1)}
+                </span>
+                <span className="venue-copy">
+                  <b>{venue.name}</b>
+                  <small>{ui(venue.kind)}</small>
+                </span>
+                <span className="venue-arrow">
+                  <ArrowUpRight />
+                </span>
+              </button>
+            ))}
           </div>
-        </div>
-        <div className="map-footer">
-          <span>
-            <Ticket />{ui(" Starter suggestions · confirm details with the venue.")}</span>
-          <a
-            href={
-              selectedVenue.mapsUrl ||
-              `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([selectedVenue.name, selectedVenue.address].filter(Boolean).join(" "))}`
-            }
-            target="_blank"
-            rel="noreferrer"
-          >{ui("Open in Google Maps ")}<ExternalLink />
-          </a>
-        </div>
-      </div>}
+          {loadedMap === selectedVenue.id && <div className="map-stage">
+            <iframe
+              title={ui(`Google Map for ${selectedVenue.name}`)}
+              src={`https://maps.google.com/maps?q=${encodeURIComponent([selectedVenue.name, selectedVenue.address].filter(Boolean).join(", "))}&z=14&output=embed`}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+            />
+          </div>}
+          <div className="map-details">
+            <div className="map-place-card">
+              <div className={`place-pin ${selectedVenue.color}`}>
+                <MapPin />
+              </div>
+              <div>
+                <span>{ui(selectedVenue.kind)}</span>
+                <h3>{selectedVenue.name}</h3>
+                <p>{selectedVenue.address}</p>
+                <b>
+                  <Star /> {ui(selectedVenue.fit)}
+                </b>
+              </div>
+              <button type="button" className="primary map-add-venue" onClick={() => onSelectVenue?.(selectedVenue)}>
+                <CalendarDays />{ui(" Add to the plan")}</button>
+            </div>
+            {loadedMap !== selectedVenue.id && (
+              <div className="map-placeholder">
+                <button type="button" className="text-action" onClick={() => setLoadedMap(selectedVenue.id)}>
+                  <MapPin aria-hidden="true" />{ui("Load Google map")}
+                </button>
+                <p>{ui("Loading this map connects to Google, which receives your IP address and browser information.")}</p>
+              </div>
+            )}
+          </div>
+          <div className="map-footer">
+            <span>
+              <Ticket />{ui(" Starter suggestions · confirm details with the venue.")}</span>
+            <a
+              href={
+                selectedVenue.mapsUrl ||
+                `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([selectedVenue.name, selectedVenue.address].filter(Boolean).join(" "))}`
+              }
+              target="_blank"
+              rel="noreferrer"
+            >{ui("Open in Google Maps ")}<ExternalLink />
+            </a>
+          </div>
+        </>}
+      </div>
     </section>
   );
 }

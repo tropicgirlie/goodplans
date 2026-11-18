@@ -808,7 +808,6 @@ function PlanDetail({
 }
 export default function App() {
   const language = useLocale();
-  useEffect(() => { updateDocumentLanguage(); }, [language]);
   const [plans, setPlans, storageError] = useSaved(PLAN_KEY, []);
   const [saved, setSaved] = useSaved("good-plans-saved-ideas", []);
   const [people, setPeople, peopleError] = useSaved(
@@ -826,6 +825,8 @@ export default function App() {
   const [hostRefresh, setHostRefresh] = useState(0);
   const [pendingContext, setPendingContext] = useState({});
   const [login, setLogin] = useState(false);
+  const documentUrl = window.location.href;
+  useEffect(() => { updateDocumentLanguage({ signingIn: login }); }, [language, documentUrl, login]);
   const [pendingPage, setPendingPage] = useState("Organiser portal");
   const [planningSettings, setPlanningSettings] = useState(false);
   const [circleSelection, setCircleSelection] = useState([]);

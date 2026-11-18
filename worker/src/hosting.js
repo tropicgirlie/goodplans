@@ -1,6 +1,8 @@
 import { id, randomToken, sha256, slugify } from "./core.js";
 import { fail, seriesDates, validateEvent } from "./hosting-core.js";
 import { invitationOptions, bookingLink, inviterName } from '../../shared/invitations.js';
+import { normalizeSignInCode, SIGN_IN_CODE_SECONDS, SIGN_IN_RESEND_SECONDS } from '../../shared/auth.js';
+import { signInEmail } from './auth-email.js';
 import {
   sendEmail,
   emailStatement,
@@ -64,7 +66,8 @@ export async function hosting(
       900,
     );
     await limit(env, `send:${email}`, 3, 900);
-    if (!allowed(env, email)) return response({ ok: true });
+    const sent = { ok: true, expiresIn: SIGN_IN_CODE_SECONDS, retryAfter: SIGN_IN_RESEND_SECONDS };
+    if (!allowed(env, email)) return response(sent);
     const code = String(
         100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000),
       ),
@@ -77,15 +80,14 @@ export async function hosting(
         codeId,
         email,
         await sha256(`${codeId}:${code}`),
-        new Date(Date.now() + 300000).toISOString(),
+        new Date(Date.now() + SIGN_IN_CODE_SECONDS * 1000).toISOString(),
       ),
     ]);
     try {
       await sendEmail(env, {
         key: codeId,
         to: email,
-        subject: "Your Us & About sign-in code",
-        text: `Your sign-in code is ${code}. It expires in five minutes. If you did not request it, ignore this email.`,
+        ...signInEmail(code, email, env.PUBLIC_ORIGIN || url.origin),
       });
     } catch (error) {
       await env.DB.prepare("DELETE FROM login_codes WHERE id=?")
@@ -94,7 +96,7 @@ export async function hosting(
       throw error;
     }
     return response({
-      ok: true,
+      ...sent,
       ...(env.ENVIRONMENT === "development" ? { devCode: code } : {}),
     });
   }
@@ -103,7 +105,7 @@ export async function hosting(
       email = String(input.email || "")
         .trim()
         .toLowerCase(),
-      code = String(input.code || "");
+      code = normalizeSignInCode(input.code);
     await limit(
       env,
       `verify-ip:${request.headers.get("cf-connecting-ip") || "local"}`,
@@ -119,7 +121,7 @@ export async function hosting(
       .bind(email, now())
       .first();
     if (!row || row.code !== (await sha256(`${row.id}:${code}`)))
-      fail("Invalid or expired code. Request a new code after five attempts.");
+      fail("Invalid or expired code. Use your newest email, or send a new code.");
     const consumed = await env.DB.prepare(
       "DELETE FROM login_codes WHERE id=? RETURNING id",
     )

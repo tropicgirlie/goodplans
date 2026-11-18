@@ -8,6 +8,8 @@ The website is live at **https://usandabout.com/** on Cloudflare Workers. The `w
 
 For deployment, build the website and run `npx wrangler deploy --config worker/wrangler.jsonc --keep-vars`. A temporary build directory can be supplied with `--assets`. Keep `PUBLIC_ORIGIN` set to `https://usandabout.com` so newsletter and confirmation links use the launch domain. `RESEND_API_KEY` and `EMAIL_FROM` are configured as Worker secrets. Inbox delivery on the new domain still needs a live check.
 
+Beta sign-in follow-up on 18 November: deployment `64fbfbc8-2990-47e3-bd39-b8d3e2fbc5de` removes the silent code-length button lock, reads autofilled values on submission, accepts formatted/mobile digits and separates resending from changing email. The website wordmark now identifies the beta; sign-in explains passwordless access and invited-host publishing. Sign-in emails have branded HTML and plain-text alternatives, copyable digits, expiry and newest-code guidance. A local browser journey reached the organiser dashboard with a spaced code; incomplete codes displayed an inline error. All 76 unit checks and four isolated integration journeys pass. A live code request for the creator was accepted by the email provider; her inbox receipt and completed sign-in are awaiting confirmation. No migration or host-access expansion was needed.
+
 ## Implementation
 
 - [x] Local personal planning without login; explicit account-scoped sync and a confirmation step.

@@ -16,5 +16,6 @@ export default function BrandLogo() {
       </svg>
       <span aria-hidden="true">about</span>
     </span>
+    <span className="brand-beta">Beta</span>
   </>;
 }

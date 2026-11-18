@@ -1,135 +1,109 @@
-import LanguageSwitcher from "../i18n/LanguageSwitcher";
 import { ui } from "../i18n/core";
-import { useState } from "react";
-import { ArrowLeft, Check } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
 import { requestOtp, verifyOtp } from "../lib/goodPlansApi";
+import { normalizeSignInCode, SIGN_IN_CODE_SECONDS, SIGN_IN_RESEND_SECONDS } from "../../shared/auth";
+import BrandLogo from "./BrandLogo";
 
 export default function LoginScreen({ onBack, onLoginSuccess }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [step, setStep] = useState("email"); // 'email' | 'code'
+  const [step, setStep] = useState("email");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [devCode, setDevCode] = useState("");
+  const [sentAt, setSentAt] = useState(0);
+  const [clock, setClock] = useState(Date.now());
+  const [notice, setNotice] = useState("");
+  const codeField = useRef(null);
+  const remaining = Math.max(0, SIGN_IN_CODE_SECONDS - Math.floor((clock - sentAt) / 1000));
+  const resendWait = Math.max(0, SIGN_IN_RESEND_SECONDS - Math.floor((clock - sentAt) / 1000));
 
-  const handleRequestOtp = async (event) => {
+  useEffect(() => {
+    if (step !== "code") return;
+    codeField.current?.focus();
+    const timer = setInterval(() => setClock(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [step]);
+
+  async function sendCode(event) {
     event.preventDefault();
-    if (!email.trim()) return;
+    if (loading) return;
+    const address = email.trim().toLowerCase();
     setError("");
     setLoading(true);
     try {
-      const result = await requestOtp(email.trim());
-      if (result.devCode) {
-        setDevCode(result.devCode);
-      }
+      const result = await requestOtp(address);
+      const timestamp = Date.now();
+      setEmail(address);
+      setDevCode(result.devCode || "");
+      setCode("");
+      setSentAt(timestamp);
+      setClock(timestamp);
+      setNotice(step === "code" ? "A new code has been requested. Use the newest email." : "Code requested. Check your inbox and spam folder.");
       setStep("code");
     } catch (err) {
-      setError(
-        err.message ||
-          "Could not send login code. Make sure the email is on the permitted hosts list.",
-      );
+      setError(err.message || "We couldn’t send your code. Please try again.");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const handleVerifyOtp = async (event) => {
+  async function signIn(event) {
     event.preventDefault();
-    if (!code.trim()) return;
+    if (loading) return;
+    // Password managers can autofill without updating React state.
+    // Read the field at submit time rather than silently disabling a filled form.
+    const value = normalizeSignInCode(new FormData(event.currentTarget).get("code"));
+    setCode(value);
+    if (!/^\d{6}$/.test(value)) {
+      setError("Enter all six digits from your email. You can paste the whole code.");
+      codeField.current?.focus();
+      return;
+    }
     setError("");
     setLoading(true);
     try {
-      const result = await verifyOtp(email.trim(), code.trim());
+      const result = await verifyOtp(email, value);
       onLoginSuccess(result.user);
     } catch (err) {
-      setError(err.message || "Invalid or expired code. Please try again.");
+      setError(err.message || "That code didn’t work. Use your newest code or send a new one.");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
     <main className="gp-app gp-auth">
-      <div className="gp-auth-language"><LanguageSwitcher /></div>
-      <button className="gp-text-button" onClick={onBack}>
-        <ArrowLeft />{ui("Back to planner")}</button>
-      <section className="gp-auth-card">
-        <p className="gp-eyebrow">{ui("US & ABOUT · HOST SIGN-IN")}</p>
-        <h1>{ui("A good host starts here.")}</h1>
-        <p>{ui("Sign in to publish private invitations and collect RSVPs. Your drafts stay saved on this device.")}</p>
-        <form
-          className="gp-form"
-          onSubmit={step === "email" ? handleRequestOtp : handleVerifyOtp}
-        >
+      <button className="gp-text-button" onClick={onBack}><ArrowLeft />{ui("Back to planner")}</button>
+      <section className="gp-auth-card" aria-labelledby="sign-in-title">
+        <div className="brand gp-auth-brand"><BrandLogo /></div>
+        <h1 id="sign-in-title">{ui(step === "email" ? "Make room for your people." : "Check your inbox.")}</h1>
+        <p>{ui(step === "email" ? "Sign in with an email code to publish invitations and manage your plans. No password or separate signup needed." : "Enter the six-digit code for")} {step === "code" && <strong className="gp-auth-address">{email}</strong>}</p>
+        <form className="gp-form" onSubmit={step === "email" ? sendCode : signIn} aria-busy={loading}>
           {step === "email" ? (
-            <label>{ui("Email address")}<input
-                autoFocus
-                type="email"
-                required
-                autoComplete="email"
-                placeholder={ui("you@example.com")}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={loading}
-              />
-            </label>
+            <label key="email">{ui("Email address")}<input autoFocus name="email" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={e => { setEmail(e.target.value); setError(""); }} disabled={loading} /></label>
           ) : (
-            <>
-              <p className="gp-field-note">{ui("Enter the code sent to ")}<b>{ui(email)}</b>.
-              </p>
-              <label>{ui("Verification code")}<input
-                  autoFocus
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="[0-9]{6}"
-                  required
-                  maxLength={6}
-                  placeholder={ui("123456")}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                  disabled={loading}
-                />
-              </label>
-            </>
+            <div key="code" className="gp-auth-code-field">
+              <label htmlFor="sign-in-code">{ui("Six-digit code")}</label>
+              <input ref={codeField} id="sign-in-code" name="code" className="gp-auth-code" type="text" inputMode="numeric" autoComplete="one-time-code" autoCapitalize="off" spellCheck={false} placeholder="6-digit code" value={code} onChange={e => { setCode(normalizeSignInCode(e.target.value)); setError(""); }} onPaste={e => { e.preventDefault(); setCode(normalizeSignInCode(e.clipboardData.getData("text"))); setError(""); }} disabled={loading} aria-invalid={Boolean(error)} aria-describedby={`code-help${error ? " sign-in-error" : ""}`} />
+              <p id="code-help" className="gp-field-note">{ui(remaining > 0 ? "Use the newest email. Your code is valid for five minutes." : "Your code has expired. Send a new code below.")}</p>
+            </div>
           )}
-          {devCode && (
-            <p className="gp-feedback">{ui("Local development code: ")}<b>{ui(devCode)}</b>
-            </p>
-          )}
-          {error && (
-            <p className="gp-error" role="alert">
-              {ui(error)}
-            </p>
-          )}
-          <button
-            className="gp-button"
-            type="submit"
-            disabled={
-              loading || (step === "email" ? !email : code.length !== 6)
-            }
-          >
-            {ui(loading
-              ? "Please wait…"
-              : step === "email"
-                ? "Send sign-in code"
-                : "Verify and sign in")}
-            <Check />
-          </button>
-          {step === "code" && (
-            <button
-              className="gp-text-button"
-              type="button"
-              disabled={loading}
-              onClick={() => {
-                setStep("email");
-                setDevCode("");
-                setError("");
-              }}
-            >{ui("Use another email or request a new code")}</button>
-          )}
+          {devCode && <p className="gp-feedback">{ui("Local development code: ")}<b>{devCode}</b></p>}
+          {error && <p className="gp-error" id="sign-in-error" role="alert">{ui(error)}</p>}
+          <button className="gp-button" type="submit" disabled={loading}>{ui(loading ? (step === "email" ? "Sending code…" : "Signing in…") : step === "email" ? "Email me a code" : "Sign in")}<ArrowRight /></button>
+          {step === "code" && <>
+            <p className="gp-auth-notice" role="status">{ui(notice)}</p>
+            <div className="gp-auth-recovery">
+              <button className="gp-text-button" type="button" disabled={loading || resendWait > 0} onClick={sendCode}>{ui(resendWait > 0 ? `Send a new code in ${resendWait}s` : "Send a new code")}</button>
+              <button className="gp-text-button" type="button" disabled={loading} onClick={() => { setStep("email"); setCode(""); setDevCode(""); setError(""); setNotice(""); }}>{ui("Change email")}</button>
+            </div>
+            <p className="gp-field-note">{ui("No email? Check spam and confirm you’re using your invited host address. After three requests, wait 15 minutes before trying again.")}</p>
+          </>}
         </form>
-        <p className="gp-field-note">{ui("Publishing is available to approved hosts. You can keep planning without signing in.")}</p>
+        <p className="gp-auth-beta-note"><Mail aria-hidden="true" />{ui("We’re in beta. Publishing is currently for invited hosts. Everyone can explore ideas and save plans on this device.")}</p>
+        <a className="gp-text-button" href="/?page=support">{ui("Get sign-in help")}</a>
       </section>
     </main>
   );

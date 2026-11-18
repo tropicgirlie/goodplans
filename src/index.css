@@ -12,6 +12,18 @@
   --text-label: .75rem;
 }
 
+.brand .brand-beta, .gp-brand .brand-beta {
+  display: inline-block;
+  align-self: center;
+  padding: 4px 7px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: var(--pink);
+  color: var(--ink);
+  font: 600 11px/1 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
 .brand .brand-wordmark,
 .gp-brand .brand-wordmark {
   display: inline-flex;

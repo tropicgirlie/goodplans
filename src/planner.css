@@ -1922,6 +1922,29 @@
   padding-top: 18px;
   font-size: 11px;
 }
+.gp-auth .gp-auth-card { width: min(480px, 100%); margin: 36px auto; padding: 32px; }
+.gp-auth-brand { margin-bottom: 24px; }
+.gp-auth .gp-auth-card h1 { font-size: 34px; line-height: 1.12; letter-spacing: -.035em; }
+.gp-auth .gp-auth-card > p { font-size: 15px; }
+.gp-auth-address { display: block; overflow-wrap: anywhere; color: var(--gp-ink); }
+.gp-auth .gp-form { gap: 16px; margin: 24px 0; }
+.gp-auth .gp-form input { min-height: 48px; font-size: 16px; }
+.gp-auth .gp-auth-code { font-family: var(--font-stamp); font-size: 26px; letter-spacing: .2em; }
+.gp-auth .gp-auth-code::placeholder { font: 400 16px var(--font-body); letter-spacing: 0; color: var(--gp-muted); }
+.gp-auth-code-field { display: grid; gap: 8px; }
+.gp-auth-code-field .gp-field-note { margin: 0; }
+.gp-auth .gp-form > .gp-button { width: 100%; min-height: 48px; justify-content: center; }
+.gp-auth-notice { margin: 0; font-size: 13px; color: var(--gp-muted); line-height: 1.5; }
+.gp-auth-recovery { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.gp-auth-recovery .gp-text-button { min-height: 44px; text-align: left; }
+.gp-auth .gp-text-button:disabled { color: var(--gp-muted); opacity: 1; cursor: default; }
+.gp-auth-beta-note { display: flex; gap: 10px; padding-top: 20px; border-top: 1px solid var(--gp-line); }
+.gp-auth-beta-note svg { width: 18px; height: 18px; flex: 0 0 18px; margin-top: 3px; }
+@media (max-width: 520px) {
+  .gp-app.gp-auth { padding: 20px 16px 32px; }
+  .gp-auth .gp-auth-card { margin: 24px auto; padding: 24px 20px; }
+  .gp-auth .gp-auth-card h1 { font-size: 30px; }
+}
 /* Keep the restored scrapbook identity on the improved planning tools too. */
 .gp-app.scrapbook-tools,
 .gp-app.gp-auth,

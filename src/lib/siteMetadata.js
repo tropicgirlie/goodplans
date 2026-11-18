@@ -1,4 +1,4 @@
-const PUBLIC_ORIGIN = "https://goodplans.luana.systems";
+const PUBLIC_ORIGIN = "https://usandabout.com";
 const HOME_URL = `${PUBLIC_ORIGIN}/`;
 
 export const HOME_METADATA = {

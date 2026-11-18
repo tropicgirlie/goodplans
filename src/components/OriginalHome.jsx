@@ -400,6 +400,8 @@ export default function OriginalHome({
           <Artwork
             src="/images/good-plans-mark.png"
             alt={ui("The Us & About calendar and map-pin mark")}
+            sizes="136px"
+            loading="eager"
           />
         </div>
         <div className="about-copy">

@@ -208,7 +208,7 @@ public struct InvitationRoute: Identifiable, Hashable, Sendable {
     public let token: String?
     public let invitationID: String?
     public init(url: URL) throws {
-        let allowed = ["goodplans.luana.systems", "goodplans.returnkit.life", "good-plans.luanagbc.workers.dev"]
+        let allowed = ["usandabout.com", "www.usandabout.com", "goodplans.luana.systems", "goodplans.returnkit.life", "good-plans.luanagbc.workers.dev"]
         guard url.scheme == "https", allowed.contains(url.host ?? ""), url.user == nil, url.password == nil, url.port == nil else { throw CoreError.invalidInvitation }
         let parts = url.path.split(separator: "/")
         guard parts.count == 2, parts[0] == "events", parts[1].count <= 140,

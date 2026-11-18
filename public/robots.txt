@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://goodplans.luana.systems/sitemap.xml
+Sitemap: https://usandabout.com/sitemap.xml

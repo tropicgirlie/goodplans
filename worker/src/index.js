@@ -487,8 +487,13 @@ async function joinOpenEvent(request, env, eventId) {
 
 export default {
   async fetch(request, env, ctx) {
-    if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
     const url = new URL(request.url);
+    if (url.hostname === 'www.usandabout.com') {
+      url.hostname = 'usandabout.com';
+      url.protocol = 'https:';
+      return Response.redirect(url.href, 308);
+    }
+    if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
     try {
       const handled=await hosting(request,env,{response,requireHost,body,cookie,counts}); if(handled)return handled;
       const ops=await operations(request,env,{response,requireHost,body}); if(ops)return ops;

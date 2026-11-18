@@ -1,8 +1,12 @@
-# Launch checklist — updated 25 October 2026
+# Launch checklist — updated 18 November 2026
 
 **Release target: an allowlisted, creator-led pilot. Not yet verified for public launch.**
 
 [BACKLOG.md](./BACKLOG.md) is the current source for implementation and release work. [The audit](./AUDIT-2026-10-09.md) records the pre-fix findings and scope. Local completion does not establish production deployment or real email delivery.
+
+The website is live at **https://usandabout.com/** on Cloudflare Workers. The `www` hostname redirects to the primary domain. Deployment `e8b73354-0799-48c1-9bd0-2dffd07ca160` includes the Us & About branding, variable typography, wider venue map, activity illustrations and updated search metadata. HTTPS, the friendship illustration, public API health, Dublin discovery and the event editor were checked live on 18 November. No database migrations were pending. The discovery feed had no reviewed upcoming listings.
+
+For deployment, build the website and run `npx wrangler deploy --config worker/wrangler.jsonc --keep-vars`. A temporary build directory can be supplied with `--assets`. Keep `PUBLIC_ORIGIN` set to `https://usandabout.com` so newsletter and confirmation links use the launch domain. `RESEND_API_KEY` and `EMAIL_FROM` are configured as Worker secrets. Inbox delivery on the new domain still needs a live check.
 
 ## Implementation
 

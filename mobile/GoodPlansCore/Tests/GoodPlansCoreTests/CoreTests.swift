@@ -30,6 +30,9 @@ final class CoreTests: XCTestCase {
         let valid = URL(string: "https://goodplans.luana.systems/events/dance#invite=" + String(repeating: "a", count: 64))!
         XCTAssertEqual(try InvitationRoute(url: valid).slug, "dance")
         XCTAssertEqual(try InvitationRoute(url: valid).token?.count, 64)
+        XCTAssertEqual(try InvitationRoute(url: URL(string: "https://usandabout.com/events/dance")!).slug, "dance")
+        XCTAssertEqual(try InvitationRoute(url: URL(string: "https://www.usandabout.com/events/dance")!).slug, "dance")
+        XCTAssertThrowsError(try InvitationRoute(url: URL(string: "https://usandabout.com.evil.example/events/dance")!))
         for link in ["http://goodplans.luana.systems/events/dance", "https://goodplans.luana.systems.evil.example/events/dance", "https://goodplans.luana.systems/events/dance#invite=short", "https://goodplans.luana.systems/events/a%2Fb", "https://person:secret@goodplans.luana.systems/events/dance"] {
             XCTAssertThrowsError(try InvitationRoute(url: URL(string: link)!))
         }

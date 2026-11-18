@@ -56,7 +56,7 @@ test('public search metadata matches the landing shell and leaves invitation and
   assert.ok(html.includes(`content="${HOME_METADATA.description.replaceAll('&', '&amp;')}"`));
   const home = siteMetadataFor('/?utm_source=example');
   const dublin = siteMetadataFor('/?view=dublin&utm_source=example');
-  assert.equal(home.canonical, 'https://goodplans.luana.systems/');
+  assert.equal(home.canonical, 'https://usandabout.com/');
   assert.equal(dublin.canonical, `${home.canonical}?view=dublin`);
   assert.notEqual(dublin.title, home.title);
   assert.deepEqual(Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), match => match[1]), [home.canonical, dublin.canonical]);

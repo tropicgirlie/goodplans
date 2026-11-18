@@ -1,3 +1,7 @@
+# Launch domain — 18 November 2026
+
+The creator registered **usandabout.com**. The website is deployed on the existing Cloudflare Worker with both the root and `www` hostnames configured. `www` redirects to the root, and public search and email links use `https://usandabout.com`. The native invitation parser accepts both hostnames, while its existing API endpoint and local storage identities continue to support installed prototypes. Universal Links and TestFlight remain open release work. The entries below record earlier decisions.
+
 # Selected display name — 5 November 2026
 
 The creator selected **Us & About**, replacing Good Plans on the website and native preview. Keep the existing calendar/map/sun illustration and scrapbook identity. The shared website wordmark, document metadata, support/privacy and sign-in copy, newsletter/receipt templates and native display labels now use Us & About.

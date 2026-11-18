@@ -14,7 +14,7 @@ Updated 25 October 2026. Sources: [initial audit](./AUDIT-2026-10-09.md), [UI/UX
 
 ## Usability and reliability — P2
 
-- [x] GP-47 — Repair beta email-code sign-in: actionable validation instead of a silently disabled button, autofill-safe submission, formatted/mobile digit support, separate resend/change-email actions and honest invited-host guidance. Add branded verification emails and a visible Beta label. Deployed on 18 November; 76 unit checks, four isolated integration journeys and local browser sign-in pass. Live provider acceptance verified; creator inbox/sign-in confirmation remains pending.
+- [x] GP-47 — Repair beta email-code sign-in: actionable validation instead of a silently disabled button, autofill-safe submission, formatted/mobile digit support, separate resend/change-email actions and honest invited-host guidance. Add branded verification emails and a visible Beta label. Deployed on 18 November; 76 unit checks, four isolated integration journeys and local browser sign-in pass. Live provider acceptance verified; the creator confirmed successful production sign-in on 18 November.
 
 - [x] GP-08 — Apply invitation and series settings to new drafts consistently.
 - [x] GP-09 — Prevent unrelated renders from resetting or refetching recommendations.

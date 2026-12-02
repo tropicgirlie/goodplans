@@ -17,7 +17,7 @@ export function hostedPlan(event, base = {}, metadata = {}) {
     guests: guests ? guests.map(g => g.guest_name) : event.inviteLinks ? event.inviteLinks.map(g => g.guestName) : base.guests || [],
     ...(guests ? { guestEntries: guests.map(g => ({ id: g.id, name: g.guest_name, email: g.guest_email || "", status: g.status, partySize: g.party_size || 1 })) } : {}),
     counts: event.counts || base.counts, inviteLinks: event.inviteLinks || base.inviteLinks,
-    kind: base.kind || "Gathering", image: base.image || "good-plans-gathering-collage.png" };
+    kind: base.kind || "Gathering", coverId: event.cover_id || base.coverId || 'auto', image: base.image || "good-plans-gathering-collage.png" };
 }
 export function reconcileHostedPlans(plans, events, metadata = {}) {
   const used = new Set();

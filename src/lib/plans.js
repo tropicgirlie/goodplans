@@ -2,6 +2,18 @@ import { zonedParts, wallTimeToUTC } from "../../shared/timezones.js";
 import { ui, dateLocale } from "../i18n/core.js";
 import { bookingLink, invitationOptions, bookingDetails, inviterName } from '../../shared/invitations.js';
 export const PLAN_KEY = "good-plans-outings-v2";
+export function publishRequirements(plan, signedIn) {
+  let dateReady = false;
+  if (plan.date) {
+    const { start, end } = planInstants(plan);
+    dateReady = Number.isFinite(+start) && Number.isFinite(+end) && end > start;
+  }
+  return [
+    { id: 'date', ready: dateReady, label: 'Date and time', action: 'Add date & time' },
+    { id: 'hostName', ready: Boolean(plan.hostName?.trim()), label: 'Your name on the invitation', action: 'Add your name' },
+    { id: 'account', ready: Boolean(signedIn), label: 'Host sign-in', action: 'Sign in to publish' },
+  ];
+}
 export function localDate(date = new Date(), timezone) {
   if (timezone) { const p = zonedParts(date, timezone); return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`; }
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;

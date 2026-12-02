@@ -14,6 +14,7 @@ import {
 } from "../lib/goodPlansApi";
 import { localDate, prettyDate, planDateText, instantForWall, wallDateTime } from "../lib/plans";
 import { hostedPlan } from "../lib/hostedPlans";
+import InvitationCoverPicker from './InvitationCoverPicker';
 export default function HostPortal({ user, onLogin, onCreate, selected, tool, issueId, onContext, refreshKey, onChanged, country = 'IE' }) {
   const showOperations = tool === "operations", showNewsletter = tool === "newsletter";
   const setShowOperations = open => onContext({ tool: open ? "operations" : null });
@@ -30,6 +31,7 @@ export default function HostPortal({ user, onLogin, onCreate, selected, tool, is
     [edit, setEdit] = useState(false),
     [confirm, setConfirm] = useState(""),
     [link, setLink] = useState("");
+  const [coverId, setCoverId] = useState('auto');
   async function refresh(id = selected) {
     const current = ++requestId.current;
     setLoading(true);
@@ -182,7 +184,7 @@ export default function HostPortal({ user, onLogin, onCreate, selected, tool, is
                       onClick={() => action(() => publishHostEvent(event.id))}
                     >{ui("Publish event")}</button>
                   )}
-                  <button className="gp-button" onClick={() => setEdit(!edit)}>{ui("Edit this occurrence")}</button>
+                  <button className="gp-button" onClick={() => { setCoverId(event.cover_id || 'auto'); setEdit(!edit); }}>{ui("Edit this occurrence")}</button>
                   <button
                     className="gp-button secondary"
                     onClick={() => setConfirm("event")}
@@ -229,6 +231,7 @@ export default function HostPortal({ user, onLogin, onCreate, selected, tool, is
                       await updateHostEvent(event.id, {
                         title: f.get("title"),
                         hostName: f.get("hostName"),
+                        coverId,
                         startsAt: instantForWall(String(f.get("start")).slice(0,16),event.timezone).toISOString(),
                         endsAt: instantForWall(String(f.get("end")).slice(0,16),event.timezone).toISOString(),
                         timezone: event.timezone,
@@ -250,6 +253,7 @@ export default function HostPortal({ user, onLogin, onCreate, selected, tool, is
                       defaultValue={event.title}
                     />
                   </label>
+                  <InvitationCoverPicker value={coverId} title={event.title} onChange={setCoverId} />
                   <div className="gp-form-grid two">
                     {[
                       ["start", "Starts at", event.starts_at],

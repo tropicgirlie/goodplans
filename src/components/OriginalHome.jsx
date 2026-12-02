@@ -1,4 +1,3 @@
-import MaterialSelect from "./MaterialSelect";
 import LocationPicker from "./LocationPicker";
 import { launchSettings, regionDiscoveryLabel } from "../lib/region";
 import { BRAZIL_FRIENDS } from "../../shared/brazil";
@@ -170,9 +169,7 @@ export default function OriginalHome({
     );
   const [showSettings, setShowSettings] = useState(false);
   const [settingsMode, setSettingsMode] = useState("profile");
-  const [friend, setFriend] = useState(settings.profile.country === "BR" ? "Ana" : settings.profile.country === "ES" ? "Lucía" : "Maya");
-  const [activityId, setActivityId] = useState("gallery");
-  const [moment, setMoment] = useState("A free Sunday afternoon");
+  const activityId = "gallery";
   const [selectedFriends, setSelectedFriends] = useState(["f1", "f2"]);
   const [importMessage, setImportMessage] = useState("");
   const city = settings.profile.city;
@@ -188,27 +185,20 @@ export default function OriginalHome({
   const openSettings = (tab = "profile") => {
     onManage(tab === "organizer" ? "Organiser portal" : "My people");
   };
-  const makePlan = (e) => {
-    e.preventDefault();
-    openPlan();
-  };
   const openPlan = (venue) =>
     onCreate({
       title: activityCopy(selectedActivity) || ui("A good day together"),
-      guests: friend
-        .split(",")
-        .map((n) => n.trim())
-        .filter(Boolean),
+      guests: [],
       location: venue
         ? [venue.name, venue.address].filter(Boolean).join(", ")
         : "",
       city,
-      notes: ui(moment),
+      notes: "",
       capacity: settings.invite.limit,
       plusOne: settings.invite.plusOne,
       showGuests: settings.invite.showGuests,
       reminder: settings.invite.reminder,
-      image: "good-plans-invite-collage.png",
+      coverId: "auto",
     });
   const createOrganizerEvent = () => {
     setShowSettings(false);
@@ -280,20 +270,6 @@ export default function OriginalHome({
       setImportMessage(error.message);
       throw error;
     }
-  };
-  const handlePlanOutingForFriends = (recommended) => {
-    setFriend(
-      exampleFriends.filter((f) => selectedFriends.includes(f.id))
-        .map((f) => f.name)
-        .join(", "),
-    );
-    const match = settings.activities.find((a) =>
-      recommended?.name?.toLowerCase().includes(a.name.toLowerCase()),
-    );
-    if (match) setActivityId(match.id);
-    if (recommended?.venue) setSelectedVenue(recommended.venue);
-    setMadePlan(true);
-    scrollToPlanner();
   };
   return (
     <main className="original-site">
@@ -453,58 +429,20 @@ export default function OriginalHome({
       <section className="planner-section" id="planner">
         <div className="section-intro">
           <h2>{ui("Start with your people.")}</h2>
-          <p>{ui("Try this illustrative planner with a sample name. Review an editable draft, or open your dashboard to save your own friends and private notes. No account needed; sign in when you want to send invitations.")}</p>
-          <button
-            className="section-settings"
-            onClick={() => openSettings("profile")}
-          >
-            <Settings2 />{ui(" Open my people & planning settings")}</button>
-          <button
-            className="organizer-link"
-            onClick={() => openSettings("organizer")}
-          >
-            <UsersRound />{ui(" Hosting a monthly series? Set it up here.")}</button>
+          <p>{ui("See how a plan could look. Maya is a sample friend; add your own people and choose the details in your dashboard.")}</p>
+          <div className="planner-start-actions"><button className="primary" onClick={() => onCreate({})}>{ui("Make your own plan")}<ArrowUpRight /></button>
+          <button className="section-settings" onClick={() => openSettings("profile")}><Settings2 />{ui("My people & planning settings")}</button>
+          <button className="organizer-link" onClick={() => openSettings("organizer")}><UsersRound />{ui("Hosting a series? Start here")}</button></div>
         </div>
-        <form className="planner-card" onSubmit={makePlan}>
-          <label>{ui("Who are you making time for?")}<input
-              value={friend}
-              onChange={(event) => setFriend(event.target.value)}
-              list="friends"
-              placeholder={settings.profile.country === "BR" ? ui("Example: Ana or Sunday friends") : ui("Example: Maya or Sunday friends")}
-            />
-            <datalist id="friends">
-              {settings.friends.map((item) => (
-                <option key={item.id} value={item.name} />
-              ))}
-              {settings.circles.map((item) => (
-                <option key={item.id} value={item.name} />
-              ))}
-            </datalist>
-          </label>
-          <label>{ui("What could you do?")}<MaterialSelect aria-label={ui("What could you do?")}
-              value={activityId}
-              onChange={(event) => setActivityId(event.target.value)}
-            >
-              {settings.activities.map((activity) => (
-                <option key={activity.id} value={activity.id}>
-                  {activityCopy(activity)} · {ui(activity.energy)}
-                </option>
-              ))}
-            </MaterialSelect>
-          </label>
-          <label>{ui("What kind of moment?")}<MaterialSelect aria-label={ui("What kind of moment?")}
-              value={moment}
-              onChange={(event) => setMoment(event.target.value)}
-            >
-              <option value={"A free Sunday afternoon"}>{ui("A free Sunday afternoon")}</option>
-              <option value={"A catch-up after work"}>{ui("A catch-up after work")}</option>
-              <option value={"A first meeting with new people"}>{ui("A first meeting with new people")}</option>
-              <option value={"A weekend away"}>{ui("A weekend away")}</option>
-            </MaterialSelect>
-          </label>
-          <button className="primary create" type="submit">
-            <Sparkles />{ui(" Review my draft")}</button>
-        </form>
+        <div className="planner-card planner-example" role="group" aria-label="Illustrative plan, not an editable form">
+          <p className="planner-example-label">{ui("Example only")}</p>
+          <dl>
+            <div><dt>{ui("Who are you making time for?")}</dt><dd>Maya</dd></div>
+            <div><dt>{ui("What could you do?")}</dt><dd>{ui("Gallery late · Easy")}</dd></div>
+            <div><dt>{ui("What kind of moment?")}</dt><dd>{ui("A free Sunday afternoon")}</dd></div>
+          </dl>
+          <p className="planner-example-note">{ui("Your real plans start with your own people. Use “Make your own plan” to begin.")}</p>
+        </div>
       </section>
       <GoogleMapsExplorer
         city={city}
@@ -564,14 +502,7 @@ export default function OriginalHome({
               </button>
               <button
                 onClick={() => {
-                  const activity = {
-                    make: "make",
-                    loud: "cinema",
-                    city: "gallery",
-                    away: "walk",
-                  }[mark];
-                  setActivityId(activity);
-                  scrollToPlanner();
+                  onCreate({ title: ui(title), notes: ui(note), coverId: { make: 'make', loud: 'loud', city: 'city', away: 'away' }[mark] });
                 }}
               >{ui("Make this a plan ")}<ArrowUpRight />
               </button>

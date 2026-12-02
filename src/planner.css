@@ -2791,3 +2791,19 @@
 .gp-rsvp-email summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-size:13px; font-weight:600; }
 .gp-rsvp-email .gp-form { margin-top:12px; }
 .gp-rsvp-email .gp-field-note { margin:8px 0; line-height:1.5; }
+.gp-cover-picker { border-block: 1px solid var(--gp-line); padding: 12px 0; }
+.gp-cover-picker summary { cursor: pointer; min-height: 44px; font-size: 13px; font-weight: 650; }
+.gp-cover-picker summary span { display: block; }
+.gp-cover-picker summary small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: var(--gp-muted); }
+.gp-cover-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); gap: 10px; }
+.gp-cover-options button { min-width: 0; display: grid; justify-items: center; gap: 8px; padding: 10px; border: 1.5px solid var(--gp-line); background: var(--gp-paper); color: var(--gp-ink); cursor: pointer; }
+.gp-cover-options button.is-selected { border-color: var(--gp-ink); background: var(--cream); outline: 2px solid var(--olive); outline-offset: 1px; }
+.gp-cover-options img, .gp-cover-auto { width: 100%; height: 75px; object-fit: contain; }
+.gp-cover-auto { display: grid; place-items: center; font: 650 30px var(--font-heading); }
+.gp-cover-options b { font-size: 12px; }
+.gp-publish-requirements { list-style: none; padding: 0; display: grid; gap: 8px; font-size: 13px; }
+.gp-publish-requirements li { display: flex; align-items: baseline; gap: 8px; }
+.invitation-panel .gp-detail-illustration { min-height: 240px; padding: 32px; }
+.invitation-panel.expanded .gp-detail-illustration .gp-detail-cover { width: 100%; max-height: 420px; object-fit: contain; }
+.invitation-panel .gp-detail-no-cover { display: block; max-width: 720px; margin-inline: auto; }
+.gp-plan-image .gp-plan-illustration { object-fit: contain; padding: 24px; }

@@ -91,3 +91,10 @@ test('changing recipient addresses cannot bypass the confirmation limit for one 
   assert.equal(db.prepare('SELECT count(*) AS n FROM local_mailbox').get().n,5);
   db.close();
 });
+
+test('RSVP email follows the invitation cover choice, including no illustration', () => {
+  const event={title:'Lunch with friends',host_name:'Luana',starts_at:'2030-12-05T12:00:00Z',ends_at:'2030-12-05T14:00:00Z',timezone:'Europe/Dublin',venue_name:'Dublin',cover_id:'dining'};
+  const guest={guest_name:'Tati'},rsvp={status:'accepted',party_size:1};
+  assert.match(receiptContent(event,guest,rsvp,'https://usandabout.com/events/example','https://usandabout.com').html,/images\/invite-dining.webp/);
+  assert.doesNotMatch(receiptContent({...event,cover_id:'none'},guest,rsvp,'https://usandabout.com/events/example','https://usandabout.com').html,/<img /);
+});

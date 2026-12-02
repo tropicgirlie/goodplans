@@ -60,8 +60,10 @@ export default function AffinityMatchMatrix({
     };
   }, [city, preferences.profile?.country, retry]);
 
+  const FriendRow = example ? "div" : "button";
+  const IdeaRow = example ? "article" : "button";
   return (
-    <section className="circle-edit" aria-labelledby="circle-title">
+    <section className={`circle-edit${example ? " circle-example" : ""}`} aria-labelledby="circle-title">
       <header className="circle-heading">
         <div>
           <p className="circle-eyebrow">{ui("Women’s social cohorts")}</p>
@@ -70,10 +72,10 @@ export default function AffinityMatchMatrix({
           </h2>
         </div>
         <p>
-          {ui(example ? "Interactive example · These are fictional friends and illustrative ideas. Try changing the group, then add your own people. No account needed." : "Choose your saved friends and explore ideas for time together. Suggestions are starting points; confirm details with the venue.")}
+          {ui(example ? "Example preview · Maya and Aoife are fictional friends. See how their interests could become a plan, then add your own people in your dashboard." : "Choose your saved friends and explore ideas for time together. Suggestions are starting points; confirm details with the venue.")}
         </p>
       </header>
-      {example && onPersonalise && <button className="circle-more" onClick={onPersonalise}>{ui("Plan with my people ")}<ArrowUpRight size={18} /></button>}
+      {example && onPersonalise && <button className="circle-more" onClick={onPersonalise}>{ui("Add my own people ")}<ArrowUpRight size={18} /></button>}
       <div className="circle-workspace">
         <div className="circle-people">
           <div className="circle-step">
@@ -81,21 +83,21 @@ export default function AffinityMatchMatrix({
             <h3>{ui("Who’s coming?")}</h3>
             <small>{activeFriends.length}{" "}{ui(activeFriends.length === 1 ? "friend selected" : "friends selected")}</small>
           </div>
-          <p className="circle-hint">{ui("Tap a friend to add or remove them.")}</p>
+          <p className="circle-hint">{ui(example ? "Two example friends, a few shared interests." : "Tap a friend to add or remove them.")}</p>
           <div
             className="circle-friends"
             role="group"
             aria-label={ui("Choose friends")}
           >
-            {friends.map((friend) => {
+            {(example ? activeFriends : friends).map((friend) => {
               const selected = selectedFriends.includes(friend.id);
               return (
-                <button
-                  type="button"
+                <FriendRow
+                  type={example ? undefined : "button"}
                   className={`circle-friend ${selected ? "is-selected" : ""}`}
                   key={friend.id}
-                  aria-pressed={selected}
-                  onClick={() =>
+                  aria-pressed={example ? undefined : selected}
+                  onClick={example ? undefined : () =>
                     setSelectedFriends(
                       selected
                         ? selectedFriends.filter((id) => id !== friend.id)
@@ -108,24 +110,12 @@ export default function AffinityMatchMatrix({
                     <b>{friend.name}</b>
                     <small>{(example ? (friend.interests || []).slice(0, 2).map(ui) : (friend.interests || []).slice(0, 2)).join(" · ")}</small>
                   </span>
-                  <span className="circle-check" aria-hidden="true">
-                    {selected && <Check size={14} />}
-                  </span>
-                </button>
+                  {!example && <span className="circle-check" aria-hidden="true">{selected && <Check size={14} />}</span>}
+                </FriendRow>
               );
             })}
           </div>
-          {example && <details className="circle-context">
-            <summary>{ui("About this example ")}<ChevronDown size={15} />
-            </summary>
-            <p>{ui("These are sample friends and illustrative suggestions. Explore how changing the group changes the ideas; check the venue before making a plan.")}</p>
-            <p>{ui("Ideas use stated interests, not age or personality assumptions.")}</p>
-            {activeFriends.map((f) => (
-              <p key={f.id}>
-                <b>{f.name.split(" ")[0]}</b> · {(example ? (f.interests || []).map(ui) : (f.interests || [])).join(", ")}
-              </p>
-            ))}
-          </details>}
+
         </div>
         <div className="circle-ideas" aria-busy={loading}>
           <div className="circle-step">
@@ -159,10 +149,10 @@ export default function AffinityMatchMatrix({
                 {recommendations
                   .slice(0, expanded ? undefined : 3)
                   .map((idea, index) => (
-                    <button
+                    <IdeaRow
                       className="circle-idea"
                       key={`${idea.iconName}-${index}`}
-                      onClick={() => onOpenPlanModal(idea)}
+                      onClick={example ? undefined : () => onOpenPlanModal(idea)}
                     >
                       <span className="circle-doodle" aria-hidden="true">
                         <VibeDoodle type={idea.iconName} size={34} />
@@ -175,12 +165,12 @@ export default function AffinityMatchMatrix({
                         <span>{idea.venue?.name || ui(idea.vibe)}</span>
                         {idea.reason && <small className="circle-reason">{ui(idea.reason)}</small>}
                       </span>
-                      <span className="circle-idea-action">{ui("Make a plan ")}<ArrowUpRight size={18} />
+                      <span className="circle-idea-action">{ui(example ? "Example idea" : "Make a plan ")}{!example && <ArrowUpRight size={18} />}
                       </span>
-                    </button>
+                    </IdeaRow>
                   ))}
               </div>
-              {recommendations.length > 3 && (
+              {!example && recommendations.length > 3 && (
                 <button
                   className="circle-more"
                   aria-expanded={expanded}

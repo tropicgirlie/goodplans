@@ -1,6 +1,7 @@
 import { randomToken, sha256, calendarUrls, makeIcs } from './core.js';
 import { emailStatement, deliverPending } from './mail.js';
 import { guestEmail } from '../../shared/invitations.js';
+import { invitationCover } from '../../shared/invitation-covers.js';
 
 const escape = value => String(value || '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const labels = {accepted:'You’re in',maybe:'Your maybe is saved',waitlisted:'You’re on the waitlist',declined:'Your RSVP is declined',cancelled:'This meet-up is cancelled'};
@@ -20,7 +21,8 @@ export function receiptContent(event, invitation, rsvp, privateUrl, origin) {
   const calendarEvent={...event,title:status==='waitlisted'?`Waitlist — ${event.title}`:status==='maybe'?`Maybe — ${event.title}`:event.title,description:[event.description,`Your response: ${label}.`,meaning].filter(Boolean).join('\n\n'),calendar_status:['declined','cancelled'].includes(status)?'CANCELLED':status==='accepted'?'CONFIRMED':'TENTATIVE'};
   const google=calendarUrls(calendarEvent,origin).google;
   const text=[`${label}: ${event.title}`,`Hi ${invitation.guest_name},`,...details,`Your private invitation:\n${privateUrl}`,`Add to Google Calendar:\n${google}`,'Apple Calendar or Outlook: open the attached invitation.ics file.','Calendar additions are saved copies. Reopen your invitation for the latest details.','This email is about your RSVP only. It does not subscribe you to a newsletter.'].filter(Boolean).join('\n\n');
-  const artworkUrl = new URL('/images/good-plans-gathering-email.jpg', origin).href;
+  const cover = invitationCover({ title: event.title, coverId: event.cover_id });
+  const artworkUrl = cover.image ? new URL(`/images/${cover.image}`, origin).href : null;
   const html = `<!doctype html>
 <html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>@media only screen and (max-width:560px){.email-shell{padding:16px 10px!important}.email-content{padding:24px 20px!important}.cover-cell{display:block!important;width:100%!important;padding:0 0 24px!important}.title-cell{display:block!important;width:100%!important}.email-title{font-size:30px!important}}</style></head>
@@ -31,7 +33,7 @@ export function receiptContent(event, invitation, rsvp, privateUrl, origin) {
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#fffdf8;border:2px solid #28241f">
 <tr><td class="email-content" style="padding:28px">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>
-<td class="cover-cell" width="208" valign="middle" style="width:208px;padding:0 26px 0 0"><img src="${escape(artworkUrl)}" alt="" width="208" height="325" style="display:block;width:208px;max-width:100%;height:auto;margin:0 auto;border:0"></td>
+${artworkUrl ? `<td class="cover-cell" width="208" valign="middle" style="width:208px;padding:0 26px 0 0"><img src="${escape(artworkUrl)}" alt="" width="208" height="325" style="display:block;width:208px;max-width:100%;height:auto;margin:0 auto;border:0"></td>` : ''}
 <td class="title-cell" valign="middle"><p style="margin:0 0 20px"><span style="display:inline-block;border:1px solid #28241f;border-radius:20px;padding:8px 14px;background:#fff0ca;font-size:14px;font-weight:bold">${escape(label)}</span></p><h1 class="email-title" style="font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.1;margin:0 0 18px;overflow-wrap:anywhere">${escape(event.title)}</h1><p style="font-size:16px;line-height:1.5;margin:0">A plan from <strong>${escape(host)}</strong></p></td>
 </tr></table>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:28px;border-top:1px solid #d9caad"><tr><td style="padding-top:24px;font-size:16px;line-height:1.6">

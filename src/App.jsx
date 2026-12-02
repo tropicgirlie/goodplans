@@ -40,6 +40,8 @@ import {
 } from "lucide-react";
 import HostPortal from "./components/HostPortal";
 import InvitationSettings from './components/InvitationSettings';
+import InvitationCoverPicker from './components/InvitationCoverPicker';
+import { invitationCover } from '../shared/invitation-covers';
 import OpenInvitationJoin from './components/OpenInvitationJoin';
 
 import useCloudWorkspace from "./lib/useCloudWorkspace";
@@ -68,6 +70,7 @@ import {
   planInstants,
   planDateText,
   planOnDate,
+  publishRequirements,
 } from "./lib/plans";
 import { hostedPlan, reconcileHostedPlans } from "./lib/hostedPlans";
 import { routeContext, guestRecords, renameDraftGuests, pageFromUrl, pageUrl, mergeSettings, draftDefaults, personError, personRecord, syncConsentEnabled } from "./lib/planningModel";
@@ -271,6 +274,14 @@ function Modal({ title, onClose, children, wide = false, compact = false, invita
   );
 }
 function PlanForm({ initial, people, onSave, onClose }) {
+  const formRef = useRef(null);
+  useEffect(() => {
+    const field = formRef.current?.elements.namedItem(initial?.focusField);
+    if (!field) return;
+    for (let node = field.parentElement; node; node = node.parentElement)
+      if (node.tagName === 'DETAILS') node.open = true;
+    field.focus();
+  }, []);
   const [form, setForm] = useState(() => { const draft = {
     title: "",
     kind: "Friends outing",
@@ -291,7 +302,7 @@ function PlanForm({ initial, people, onSave, onClose }) {
     reminder: false,
     visibility:'invite',planType:'own',bookingUrl:'',
     guestEmails: {},
-    image: "scrapbook_coffee_walk.jpg",
+    coverId: 'auto',
     ...initial,
   }; return { ...draft, showGuests:draft.visibility==='public'&&initial?.showGuests===undefined?false:draft.showGuests, guestEntries: guestRecords(draft, people) }; });
   const [error, setError] = useState("");
@@ -308,6 +319,7 @@ function PlanForm({ initial, people, onSave, onClose }) {
     >
       <form
         className="gp-form"
+        ref={formRef}
         onInvalidCapture={event => {
           // Reveal an invalid optional field before the browser tries to focus it.
           for (let node = event.target.parentElement; node; node = node.parentElement)
@@ -315,10 +327,14 @@ function PlanForm({ initial, people, onSave, onClose }) {
         }}
         onSubmit={(e) => {
           e.preventDefault();
-          const message = validatePlan(form);
+          // Read native date/time values too: autofill can commit without a React change event.
+          const fields = new FormData(e.currentTarget);
+          const submitted = { ...form, ...Object.fromEntries(['date', 'time', 'endDate', 'endTime'].map(key => [key, String(fields.get(key) || '')])) };
+          const message = validatePlan(submitted);
           if (message) return setError(message);
+          const { focusField, ...savedForm } = submitted;
           onSave({
-            ...form,
+            ...savedForm,
             id: form.id || crypto.randomUUID(),
             updatedAt: Date.now(),
           });
@@ -353,6 +369,7 @@ function PlanForm({ initial, people, onSave, onClose }) {
             onChange={(e) => update("title", e.target.value)}
           />
         </label>
+        <InvitationCoverPicker value={form.coverId} title={form.title} onChange={coverId => update('coverId', coverId)} />
         <InvitationSettings form={form} onChange={setForm}/>
         <details className="gp-schedule" open={form.date || form.endDate ? true : undefined}>
           <summary>{ui(form.date ? "Date & time" : "Add a date & time")}</summary>
@@ -360,6 +377,8 @@ function PlanForm({ initial, people, onSave, onClose }) {
           <label>{ui("Date ")}<span className="gp-optional">{ui("optional for now")}</span>
             <input
               type="date"
+              name="date"
+              onInput={(e) => update("date", e.currentTarget.value)}
               min={initial?.date && initial.date < localDate(new Date(),form.timezone) ? initial.date : localDate(new Date(),form.timezone)}
               value={form.date}
               onChange={(e) => update("date", e.target.value)}
@@ -367,6 +386,7 @@ function PlanForm({ initial, people, onSave, onClose }) {
           </label>
           <label>{ui("Starts at")}<input
               type="time"
+              name="time"
               required
               value={form.time}
               onChange={(e) => update("time", e.target.value)}
@@ -374,6 +394,7 @@ function PlanForm({ initial, people, onSave, onClose }) {
           </label>
           <label>{ui("Ends at")}<input
               type="time"
+              name="endTime"
               required
               value={form.endTime}
               onChange={(e) => update("endTime", e.target.value)}
@@ -383,7 +404,7 @@ function PlanForm({ initial, people, onSave, onClose }) {
         <details className="gp-date-options" open={form.endDate ? true : undefined}>
           <summary>{ui("Overnight or a few days away?")}</summary>
           <label>{ui("End date ")}<span className="gp-optional">{ui("same day if left blank")}</span>
-            <input type="date" min={form.date || localDate(new Date(),form.timezone)} value={form.endDate}
+            <input type="date" name="endDate" min={form.date || localDate(new Date(),form.timezone)} value={form.endDate}
               onChange={e => update("endDate", e.target.value)} />
           </label>
         </details>
@@ -583,6 +604,8 @@ function PlanDetail({
   onPublish,
   publishing,
   publishError,
+  signedIn = false,
+  onSignIn,
   onRefresh,
   guest = false,
 }) {
@@ -596,6 +619,9 @@ function PlanDetail({
     setPartySize(plan.rsvp?.party_size || 1);
   }, [plan.rsvp?.status, plan.rsvp?.party_size]);
   const calendar = calendarData(plan);
+  const cover = invitationCover(plan);
+  const requirements = publishRequirements(plan, signedIn);
+  const nextRequirement = requirements.find(item => !item.ready);
   const ended = plan.visibility==='public' && plan.endsAt && +new Date(plan.endsAt)<=Date.now();
   async function copy(text) {
     try {
@@ -632,10 +658,10 @@ function PlanDetail({
   }
   return (
     <Modal title={plan.title} onClose={onClose} wide invitation>
-      <div className="gp-detail">
-        <div className="gp-detail-artwork">
-          <Artwork className="gp-detail-cover" src={`/images/${plan.image}`} alt="" sizes="(max-width: 700px) 85vw, 480px" />
-        </div>
+      <div className={`gp-detail${cover.image ? '' : ' gp-detail-no-cover'}`}>
+        {cover.image && <div className="gp-detail-artwork gp-detail-illustration">
+          <Artwork className="gp-detail-cover" src={`/images/${cover.image}`} alt="" sizes="(max-width: 700px) 85vw, 480px" />
+        </div>}
         <div className="gp-detail-body">
         <div className="gp-detail-badges">
           <span className="gp-tag">{ui(plan.seriesName ? "Series occurrence" : plan.planType==='attend'?"Joining an event":plan.kind)}</span>
@@ -756,14 +782,15 @@ function PlanDetail({
           <div className="gp-publish">
             <div>
               <b>{ui("Ready for RSVPs?")}</b>
-              <p>{plan.visibility==='public'?'Publish an open link you can post in your group chat. Anyone with it can join; ticket booking stays separate.':ui("Publish a private invitation with a separate link for each guest. Host sign-in and a date are required. You can add guests in the organiser portal.")}</p>
+              <p>{plan.visibility==='public'?'Publish an open link you can post in your group chat. Anyone with it can join; ticket booking stays separate.':'Publish a private invitation with a separate link for each guest. You can add guests in the organiser portal.'}</p>
+              {nextRequirement && <ul className="gp-publish-requirements" aria-label="Before publishing">{requirements.map(item => <li key={item.id}><span aria-hidden="true">{item.ready ? '✓' : '○'}</span>{item.label}{item.ready ? ' · ready' : ' · needed'}</li>)}</ul>}
             </div>
             <button
               className="gp-button secondary"
-              disabled={publishing || !plan.date}
-              onClick={onPublish}
+              disabled={publishing}
+              onClick={() => nextRequirement ? (nextRequirement.id === 'account' ? onSignIn() : onEdit(nextRequirement.id)) : onPublish()}
             >
-              {ui(publishing ? "Publishing…" : "Publish invitation")}
+              {ui(publishing ? "Publishing…" : nextRequirement?.action || "Publish invitation")}
               <ArrowUpRight />
             </button>
           </div>
@@ -1056,6 +1083,8 @@ export default function App() {
   }
   async function publish() {
     if (!user) {
+      setPendingPage('My plans');
+      setPendingContext({ plan: active.id });
       setLogin(true);
       return;
     }
@@ -1065,6 +1094,7 @@ export default function App() {
       if (!active.hostName?.trim()) throw new Error('Add your name in Edit plan before publishing, so friends know who is inviting them.');
       const result = await createEvent({
         hostName:active.hostName,
+        coverId:active.coverId || 'auto',
         title: active.title,
         clientId: active.id,
         seriesName: active.seriesName,
@@ -1131,7 +1161,7 @@ export default function App() {
         }}
       >
         <div className="gp-plan-image">
-          <Artwork src={`/images/${plan.image}`} alt="" />
+          {invitationCover(plan).image && <Artwork className="gp-plan-illustration" src={`/images/${invitationCover(plan).image}`} alt="" />}
           <span className="gp-tag">
             {ui(plan.status === "cancelled"
               ? "Cancelled"
@@ -1230,7 +1260,7 @@ export default function App() {
           preferences={preferences}
           onPreferencesChange={setPreferences}
           syncStatus={cloud.status}
-          onCreate={(draft) => setForm({ ...draftDefaults(settings), ...draft })}
+          onCreate={(draft) => { navigate('My plans'); setForm({ ...draftDefaults(settings), ...draft }); }}
           onManage={navigate}
           onLogin={() => setLogin(true)}
           currentUser={user}
@@ -1792,11 +1822,11 @@ export default function App() {
             key={active.id}
             plan={active}
             onClose={closePlan}
-            onEdit={() => {
+            onEdit={(focusField) => {
               if (active.remoteId) {
                 setActiveId(null);
                 navigate("Organiser portal", { event: active.remoteId });
-              } else setForm(active);
+              } else setForm({ ...active, focusField: typeof focusField === 'string' ? focusField : undefined });
             }}
             onRemove={() => {
               setPlans((old) => old.filter((p) => p.id !== active.id));
@@ -1804,6 +1834,8 @@ export default function App() {
               setToast("Draft deleted.");
             }}
             onPublish={publish}
+            signedIn={Boolean(user)}
+            onSignIn={() => { setPendingPage('My plans'); setPendingContext({ plan: active.id }); setLogin(true); }}
             publishing={publishing}
             publishError={publishError}
           />

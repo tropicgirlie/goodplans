@@ -230,3 +230,10 @@ The creator has narrowed the visible release to English and Dublin. Language and
 
 - [x] CURSOR-01 — Creator rejected the Cursor changes. Reverted all three commits from `cursor/invite-preview-pilot-mobile-fc39` and pushed ordinary revert commit `6d444db` to that branch. Its resulting tree exactly matches pre-Cursor base `5d67f00`; no Cursor changes were merged here. Us & About branding, native SwiftUI work and the existing dist edit remain intact. See [review and disposition](./CURSOR-REVIEW-2026-11-10.md).
 - The Cursor web-app shell and separate invitation demo are rejected; do not import them. Continue the native iOS work from the existing local baseline.
+
+### Invitation clarity and artwork — 2 December 2026
+
+- [x] GP-56 — Make public Maya/Aoife and starter-planner previews read-only, clearly label them as examples, and open a fresh dashboard editor through explicit actions. Activity ideas now hand off directly to that editor.
+- [x] GP-57 — Replace the hard-coded coffee invitation default with simple title-matched illustrations, an explicit cover picker and a text-only option. Persist and validate the choice through publication, occurrence edits, guest reads and RSVP emails. Migration 0014 retains existing invitations with automatic matching.
+- [x] GP-58 — Replace the disabled publication dead end with date/name/sign-in guidance, focus the correct edit field, resume the draft after sign-in, and read native schedule values on submission. Label localhost as a test environment with a live-site link.
+- Verified with 80 unit checks, four isolated integration journeys and a full browser-based local host publication. See [details and limits](./INVITATION-COVERS-2026-12-02.md). Existing launch gates remain open.

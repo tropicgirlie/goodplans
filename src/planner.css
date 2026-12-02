@@ -2630,10 +2630,9 @@
 .gp-main .circle-heading > p { font-size: 13px; line-height: 1.5; }
 .gp-main .circle-people,
 .gp-main .circle-ideas { padding: 20px; }
-.gp-main .circle-people { background: #fff3d6; }
-.gp-main .circle-workspace { box-shadow: 3px 3px 0 var(--pink); }
+.gp-main .circle-workspace { box-shadow: 3px 3px 0 var(--olive); }
 .gp-main .circle-idea { padding-block: 14px; }
-.gp-main .circle-doodle { width: 44px; height: 44px; background: var(--cream); }
+.gp-main .circle-doodle { width: 44px; height: 44px; }
 .gp-main .circle-idea-copy > b { font-size: 18px; }
 @media (max-width: 600px) {
   .gp-dialog,

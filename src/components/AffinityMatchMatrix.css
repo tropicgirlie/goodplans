@@ -37,16 +37,16 @@
 .circle-workspace {
   display: grid;
   grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.6fr);
-  border: 1.5px solid var(--ink);
+  border: 2px solid var(--ink);
   border-radius: 12px;
   overflow: hidden;
   background: var(--paper);
-  box-shadow: 5px 5px 0 #e4d6b9;
+  box-shadow: 6px 6px 0 var(--olive);
 }
 .circle-people {
   padding: 28px;
-  background: #f5efdf;
-  border-right: 1px solid #d9ceb8;
+  background: var(--pink);
+  border-right: 1px solid var(--ink);
 }
 .circle-ideas {
   padding: 28px 32px;
@@ -71,12 +71,12 @@
   margin-left: auto;
   font-size: 11px;
   white-space: nowrap;
-  color: #655d52;
+  color: var(--ink);
 }
 .circle-hint {
   font-size: 12px;
   line-height: 1.5;
-  color: #655d52;
+  color: var(--ink);
   margin: 10px 0 22px;
 }
 .circle-friends {
@@ -90,20 +90,21 @@
   gap: 11px;
   text-align: left;
   padding: 10px;
-  border: 1px solid transparent;
+  border: 1px solid var(--olive);
   border-radius: 8px;
-  background: transparent;
+  background: var(--paper);
   color: var(--ink);
   cursor: pointer;
   font: inherit;
   transition: background 0.15s;
 }
 .circle-friend:hover {
-  background: #ece4d4;
+  background: var(--cream);
 }
 .circle-friend.is-selected {
-  background: #fffaf0;
-  border-color: #b5a697;
+  background: var(--paper);
+  border-color: var(--olive);
+  box-shadow: 3px 3px 0 var(--olive);
 }
 .circle-friend > img {
   height: 36px;
@@ -131,7 +132,8 @@
 .circle-check {
   width: 20px;
   height: 20px;
-  border: 1px solid #a99c8b;
+  border: 1px solid var(--olive);
+  background: var(--paper);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -144,7 +146,7 @@
 }
 .circle-context {
   margin-top: 24px;
-  border-top: 1px solid #d9ceb8;
+  border-top: 1px solid #c9b9db;
   padding-top: 16px;
 }
 .circle-context summary {
@@ -168,7 +170,7 @@
   color: #655d52;
 }
 .circle-recommendations {
-  border-top: 1px solid #d9ceb8;
+  border-top: 1px solid #c9b9db;
 }
 .circle-idea {
   width: 100%;
@@ -178,7 +180,7 @@
   gap: 16px;
   padding: 23px 0;
   border: 0;
-  border-bottom: 1px solid #d9ceb8;
+  border-bottom: 1px solid #c9b9db;
   background: transparent;
   cursor: pointer;
   color: var(--ink);
@@ -190,17 +192,27 @@
 .circle-doodle {
   height: 58px;
   width: 58px;
-  background: #f3ebdf;
+  background: var(--pink);
+  border: 1px solid var(--ink);
   border-radius: 12px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
-.circle-doodle > div {
+.circle-doodle > :is(div, span) {
   border: 0 !important;
   box-shadow: none !important;
   background: transparent !important;
   padding: 0 !important;
+}
+.circle-idea:nth-child(3n + 2) .circle-doodle {
+  background: #d5ebfa;
+}
+.circle-idea:nth-child(3n + 3) .circle-doodle {
+  background: #ffd096;
+}
+.circle-idea:nth-child(3n + 3) .circle-doodle svg {
+  color: var(--olive);
 }
 .circle-idea-copy {
   min-width: 0;
@@ -224,8 +236,12 @@
 }
 .circle-pick-label {
   display: block;
+  width: fit-content;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--olive);
   font: 600 var(--text-label)/1.4 var(--font-body);
-  color: var(--olive);
+  color: var(--paper);
   margin-bottom: 7px;
 }
 .circle-idea-action {
@@ -304,7 +320,7 @@
   }
   .circle-people {
     border-right: 0;
-    border-bottom: 1px solid #d9ceb8;
+    border-bottom: 1px solid var(--ink);
     padding: 22px 18px;
   }
   .circle-ideas {
@@ -367,8 +383,8 @@
   height: 40px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--paper, #fff8ea);
-  color: var(--ink, #29251f);
+  background: var(--olive);
+  color: var(--paper);
   font-weight: 700;
 }
 .circle-heading > p { max-width: 52ch; line-height: 1.65; }

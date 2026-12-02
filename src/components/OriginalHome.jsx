@@ -332,6 +332,7 @@ export default function OriginalHome({
       </nav>
       <section className="hero" id="top">
         <div className="hero-copy">
+          <p className="hero-beta-label">{ui("Now in beta")}</p>
           <h1>{ui("Make time.")}<br />
             <em>{ui("Make it good.")}</em>
           </h1>
@@ -345,6 +346,7 @@ export default function OriginalHome({
             >{ui("My events ")}<Settings2 />
             </button>
           </div>
+          <p className="hero-beta-note">{ui("Explore ideas and save a draft. Publishing is currently for invited hosts.")}</p>
         </div>
         <div
           className="hero-collage"

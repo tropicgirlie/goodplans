@@ -168,6 +168,7 @@ export default function OriginalHome({
       typeof updater === "function" ? updater(settings) : updater,
     );
   const [showSettings, setShowSettings] = useState(false);
+  const [heroArtworkReady, setHeroArtworkReady] = useState(false);
   const [settingsMode, setSettingsMode] = useState("profile");
   const activityId = "gallery";
   const [selectedFriends, setSelectedFriends] = useState(["f1", "f2"]);
@@ -180,8 +181,12 @@ export default function OriginalHome({
 
   const setShowLogin = onLogin;
   const handleLogout = onLogout;
-  const scrollToPlanner = () =>
-    document.querySelector("#planner")?.scrollIntoView({ behavior: "smooth" });
+  const scrollToPlanner = () => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelector("#planner")?.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  };
   const openSettings = (tab = "profile") => {
     onManage(tab === "organizer" ? "Organiser portal" : "My people");
   };
@@ -352,12 +357,13 @@ export default function OriginalHome({
           className="hero-collage"
           aria-label={ui("A collage of friends making plans")}
         >
-          <div className="hero-picture">
+          <div className={`hero-picture${heroArtworkReady ? " is-ready" : ""}`}>
             <Artwork
               src="/images/good-plans-hero-wide.png"
               sizes="(max-width: 760px) calc(100vw - 48px), (max-width: 1320px) 48vw, 620px"
               loading="eager"
               fetchPriority="high"
+              onLoad={() => setHeroArtworkReady(true)}
               alt={ui("Three friends laughing together in a wide cut-paper collage with a calendar, map and coffee")}
             />
           </div>

@@ -142,6 +142,12 @@ Use crisp offset edges on the surfaces that look like pieces of paper. Homepage 
 
 The shared dropdown lives in [MaterialSelect](src/components/MaterialSelect.jsx). The public example and its interactive controls live in [AffinityMatchMatrix](src/components/AffinityMatchMatrix.jsx). Use reduced-motion preferences for transitions and retain native keyboard and focus behavior.
 
+## Motion
+
+The homepage collage settles into place once its image loads: 700ms with a gentle ease-out, 10px of vertical movement and 0.6 degrees of rotation. On phones, use 6px of vertical movement without rotation. Keep the final artwork dimensions and composition intact. Copy and actions remain visible from the first paint. Do not add a floating loop, pointer parallax or persistent `will-change`.
+
+With `prefers-reduced-motion: reduce`, the collage stays still and the homepage planning actions scroll immediately. Use the same preference for any future Canvas or WebGL work; a CSS rule alone cannot stop its render loop.
+
 ## Do's and Don'ts
 
 - Give each screen a clear heading and one main action. Add a section label when it identifies a task, a collection, or a real step.

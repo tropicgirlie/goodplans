@@ -418,7 +418,7 @@ export async function hosting(
       deliveries: mail.results,
       emailReady:
         env.ENVIRONMENT === "development" ||
-        Boolean(env.RESEND_API_KEY && env.EMAIL_FROM),
+        Boolean(env.TRANSACTIONAL_EMAIL || (env.RESEND_API_KEY && env.EMAIL_FROM)),
     });
   }
   if (path.endsWith("/cancel") && method === "POST") {

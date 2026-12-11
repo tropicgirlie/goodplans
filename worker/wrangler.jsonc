@@ -3,6 +3,7 @@
   "main": "src/index.js",
   "compatibility_date": "2026-08-19",
   "workers_dev": true,
+  "send_email": [{ "name": "TRANSACTIONAL_EMAIL", "allowed_sender_addresses": ["hello@usandabout.com"] }],
   "assets": {
     "directory": "../dist",
     "binding": "ASSETS",

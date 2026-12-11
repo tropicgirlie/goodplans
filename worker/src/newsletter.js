@@ -288,6 +288,7 @@ export async function deliverNewsletters(env) {
         .bind(d.issue_id)
         .first();
       const provider = await sendEmail(env, {
+        newsletter: true,
         key: d.id,
         to: d.recipient,
         subject: issue.subject,

@@ -98,3 +98,17 @@ test('RSVP email follows the invitation cover choice, including no illustration'
   assert.match(receiptContent(event,guest,rsvp,'https://usandabout.com/events/example','https://usandabout.com').html,/images\/invite-dining.webp/);
   assert.doesNotMatch(receiptContent({...event,cover_id:'none'},guest,rsvp,'https://usandabout.com/events/example','https://usandabout.com').html,/<img /);
 });
+
+test('Cloudflare receives calendar bytes once and holds an ambiguous response for review',async()=>{
+  const {db,env,event,guest}=fixture();
+  env.ENVIRONMENT='production';
+  const sent=[];
+  env.TRANSACTIONAL_EMAIL={send:async m=>{ sent.push(m); throw new Error('timeout'); }};
+  const send=()=>queueRsvpConfirmation(env,event(),guest(),'https://goodplans.example');
+  assert.equal((await send()).status,'review');
+  await send();
+  assert.equal(sent.length,1);
+  assert.equal(sent[0].from.email,'hello@usandabout.com');
+  assert.match(new TextDecoder().decode(sent[0].attachments[0].content),/BEGIN:VCALENDAR/);
+  db.close();
+});

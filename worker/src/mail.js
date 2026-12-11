@@ -1,6 +1,6 @@
 import { id, sha256 } from "./core.js";
 import { fail } from "./hosting-core.js";
-export async function sendEmail(env, { key, to, subject, text, html, attachments = [] }) {
+export async function sendEmail(env, { key, to, subject, text, html, attachments = [], newsletter = false }) {
   if (await env.DB.prepare('SELECT reason FROM email_suppressions WHERE email_hash=?').bind(await sha256(to.trim().toLowerCase())).first())
     throw Object.assign(new Error('Delivery suppressed after a bounce or complaint.'), { suppressed: true, status: 400 });
   if (env.ENVIRONMENT === "development") {
@@ -10,6 +10,29 @@ export async function sendEmail(env, { key, to, subject, text, html, attachments
       .bind(key, to, subject, text, new Date().toISOString(),html||null,JSON.stringify(attachments))
       .run();
     return `local:${key}`;
+  }
+  if (!newsletter && env.TRANSACTIONAL_EMAIL) {
+    // The local queue stores Resend-compatible base64. Cloudflare expects bytes.
+    const files = attachments.map(({filename, content}) => ({
+      filename,
+      type: filename.endsWith('.ics') ? 'text/calendar' : 'application/octet-stream',
+      content: Uint8Array.from(atob(content), c => c.charCodeAt(0)),
+    }));
+    try {
+      const result = await env.TRANSACTIONAL_EMAIL.send({
+        from: { name: 'Us & About', email: 'hello@usandabout.com' },
+        replyTo: 'hello@usandabout.com', to, subject, text,
+        ...(html && {html}), ...(files.length && {attachments: files}),
+      });
+      if (!result?.messageId) throw new Error('Unconfirmed delivery');
+      return result.messageId;
+    } catch (error) {
+      const rejected = ['E_RATE_LIMIT_EXCEEDED', 'E_DAILY_LIMIT_EXCEEDED', 'E_DELIVERY_FAILED',
+        'E_SENDER_DOMAIN_NOT_AVAILABLE'].includes(error?.code);
+      throw Object.assign(new Error('Cloudflare email delivery incomplete'), {
+        suppressed: error?.code === 'E_RECIPIENT_SUPPRESSED', review: !rejected,
+      });
+    }
   }
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM)
     fail(
@@ -61,6 +84,12 @@ export async function deliverPending(env, onlyId = null) {
     "SELECT * FROM email_deliveries WHERE status IN ('queued','failed') AND attempts < 5 AND (? IS NULL OR id=?) ORDER BY created_at LIMIT 30",
   ).bind(onlyId,onlyId).all();
   for (const row of results) {
+    // Claim before dispatch. A crash after provider acceptance must not resend an invitation.
+    const claim = await env.DB.prepare(
+      "UPDATE email_deliveries SET status='dispatching' WHERE id=? AND status IN ('queued','failed') AND attempts=? RETURNING id",
+    ).bind(row.id,row.attempts).first();
+    if (!claim) continue;
+    let accepted = false;
     try {
       const provider = await sendEmail(env, {
         key: row.id,
@@ -70,6 +99,7 @@ export async function deliverPending(env, onlyId = null) {
         html:row.html_body||undefined,
         attachments:JSON.parse(row.attachments_json||'[]'),
       });
+      accepted = true;
       await env.DB.prepare(
         "UPDATE email_deliveries SET status='sent',provider_id=?,sent_at=?,error=NULL,attempts=attempts+1 WHERE id=?",
       )
@@ -79,7 +109,7 @@ export async function deliverPending(env, onlyId = null) {
       await env.DB.prepare(
         "UPDATE email_deliveries SET status=?,error=?,attempts=attempts+1 WHERE id=?",
       )
-        .bind(error.suppressed ? "suppressed" : "failed", error.message, row.id)
+        .bind(error.suppressed ? "suppressed" : accepted || error.review ? "review" : "failed", error.message, row.id)
         .run();
     }
   }
